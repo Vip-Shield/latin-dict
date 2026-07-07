@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dicionário de Latim</title>
+    <!-- Configurações básicas de PWA -->
+    <meta name="theme-color" content="#2c3e50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #d35400;
+            --bg: #f4f6f7;
+            --text: #2c3e50;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background-color: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 20px 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; }
+
+        .container {
+            max-width: 600px;
+            margin: 20px auto;
+            padding: 0 15px;
+            box-sizing: border-box;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+
+        button {
+            background-color: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:active {
+            filter: brightness(0.9);
+        }
+
+        .search-box {
+            position: sticky;
+            top: 0;
+            background: var(--bg);
+            padding: 10px 0;
+            z-index: 10;
+        }
+
+        .word-item {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .word-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent);
+            margin: 0 0 5px 0;
+        }
+
+        .word-meaning {
+            margin: 0;
+            white-space: pre-wrap;
+            line-height: 1.4;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #7f8c8d;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Dicionário de Latim</h1>
+</header>
+
+<div class="container">
+    
+    <!-- Formulário de Cadastro -->
+    <div class="card">
+        <h3>Cadastrar Nova Palavra</h3>
+        <form id="vocab-form">
+            <div class="form-group">
+                <label for="latim-word">Palavra em Latim:</label>
+                <input type="text" id="latim-word" required placeholder="Ex: Verbum" autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="meaning">Significado / Notas Gramaticais:</label>
+                <textarea id="meaning" rows="3" required placeholder="Ex: Substantivo neutro. Significa palavra, verbo."></textarea>
+            </div>
+            <button type="submit">Salvar Palavra</button>
+        </form>
+    </div>
+
+    <!-- Barra de Busca -->
+    <div class="search-box">
+        <input type="text" id="search-input" placeholder="🔍 Buscar termo em latim ou português...">
+    </div>
+
+    <!-- Lista de Palavras -->
+    <div id="words-list"></div>
+</div>
+
+<script>
+
+if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('Service Worker Ativo!'));
+}
+
+
+    // Inicialização do Banco de Dados Local (localStorage)
+    let dictionary = JSON.parse(localStorage.getItem('latin_dict')) || [];
+
+    const vocabForm = document.getElementById('vocab-form');
+    const searchInput = document.getElementById('search-input');
+    const wordsList = document.getElementById('words-list');
+
+    // Função para salvar no localStorage
+    function saveToStorage() {
+        localStorage.setItem('latin_dict', JSON.stringify(dictionary));
+    }
+
+    // Função para renderizar as palavras na tela
+    function renderWords(filterText = '') {
+        wordsList.innerHTML = '';
+        
+        // Ordena o dicionário em ordem alfabética por padrão
+        const sortedDict = [...dictionary].sort((a, b) => a.word.localeCompare(b.word));
+
+        const query = filterText.toLowerCase().trim();
+        
+        const filtered = sortedDict.filter(item => 
+            item.word.toLowerCase().includes(query) || 
+            item.meaning.toLowerCase().includes(query)
+        );
+
+        if (filtered.length === 0) {
+            wordsList.innerHTML = '<p class="no-results">Nenhuma palavra encontrada.</p>';
+            return;
+        }
+
+        filtered.forEach(item => {
+            const div = document.createElement('div');
+            div.className = 'word-item';
+            div.innerHTML = `
+                <p class="word-title">${item.word}</p>
+                <p class="word-meaning">${item.meaning}</p>
+            `;
+            wordsList.appendChild(div);
+        });
+    }
+
+    // Evento de Envio do Formulário
+    vocabForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        const wordInput = document.getElementById('latim-word');
+        const meaningInput = document.getElementById('meaning');
+
+        const newEntry = {
+            id: Date.now(),
+            word: wordInput.value.trim(),
+            meaning: meaningInput.value.trim()
+        };
+
+        dictionary.push(newEntry);
+        saveToStorage();
+        renderWords(searchInput.value);
+
+        // Limpa o formulário e foca no primeiro campo
+        vocabForm.reset();
+        wordInput.focus();
+    });
+
+    // Evento de Busca em tempo real
+    searchInput.addEventListener('input', (e) => {
+        renderWords(e.target.value);
+    });
+
+    // Renderização inicial ao carregar a página
+    renderWords();
+</script>
+
+</body>
+</html>
