@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Dicionário de Latim</title>
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11,6 +11,8 @@
 
     <meta name="theme-color" content="#2c3e50">
     <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
     <style>
         :root {
             --primary: #2c3e50;
@@ -23,15 +25,14 @@
             font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
             margin: 0;
             padding: 0;
-            /* Nova imagem de fundo integrada */
             background-image: url('image_0.png');
             background-size: cover;
             background-position: center;
             background-attachment: fixed;
             color: var(--text);
+            -webkit-tap-highlight-color: transparent; /* Remove o flash azul ao tocar em botões no mobile */
         }
 
-        /* Adiciona uma camada de fundo leve para garantir legibilidade */
         body::before {
             content: "";
             position: fixed;
@@ -39,34 +40,31 @@
             left: 0;
             width: 100%;
             height: 100%;
-            background-color: rgba(244, 246, 247, 0.85); /* Mesma cor --bg com transparência */
+            background-color: rgba(244, 246, 247, 0.85);
             z-index: -1;
         }
 
         header {
-            background-color: rgba(44, 62, 80, 0.9); /* --primary com transparência */
+            background-color: rgba(44, 62, 80, 0.9);
             color: white;
             text-align: center;
-            padding: 30px 10px; /* Preenchimento aumentado para destacar o título 3D */
+            padding: 30px 10px;
             box-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
 
-        /* ===== TÍTULO CHANFRADO E ESTILIZADO ===== */
         h1 { 
             margin: 0; 
-            font-family: 'Cinzel', serif; /* Fonte estilo romano */
+            font-family: 'Cinzel', serif;
             font-size: 3.2rem;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 4px;
-            color: #e6a822; /* Cor base dourada/bronze */
-            
-            /* O truque do chanfro: Luzes claras em cima/esquerda, sombras escuras embaixo/direita */
+            color: #e6a822;
             text-shadow:
-                -1px -1px 0px #ffdb70,  /* Luz batendo na quina */
-                1px 1px 0px #9e710e,    /* Sombra interna do relevo */
-                2px 2px 0px #634606,    /* Profundidade do relevo */
-                4px 4px 10px rgba(0, 0, 0, 0.8); /* Sombra projetada no fundo */
+                -1px -1px 0px #ffdb70,
+                1px 1px 0px #9e710e,
+                2px 2px 0px #634606,
+                4px 4px 10px rgba(0, 0, 0, 0.8);
         }
 
         .container {
@@ -74,11 +72,11 @@
             margin: 20px auto;
             padding: 0 15px;
             box-sizing: border-box;
-            position: relative; /* Garante que fique acima da camada ::before */
+            position: relative;
         }
 
         .card {
-            background: rgba(255, 255, 255, 0.95); /* Branco com leve transparência */
+            background: rgba(255, 255, 255, 0.95);
             padding: 20px;
             border-radius: 8px;
             box-shadow: 0 2px 4px rgba(0,0,0,0.05);
@@ -97,34 +95,42 @@
 
         input, textarea {
             width: 100%;
-            padding: 10px;
+            padding: 12px; /* Aumentado ligeiramente para melhor área de toque */
             border: 1px solid #ccc;
-            border-radius: 4px;
+            border-radius: 6px; /* Bordas um pouco mais suaves */
             box-sizing: border-box;
             font-size: 1rem;
             background-color: rgba(255, 255, 255, 0.8);
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--accent);
         }
 
         button {
             background-color: var(--accent);
             color: white;
             border: none;
-            padding: 12px 20px;
-            border-radius: 4px;
+            padding: 14px 20px; /* Área de toque ampliada para mobile */
+            border-radius: 6px;
             cursor: pointer;
-            font-size: 1rem;
+            font-size: 1.1rem;
             width: 100%;
             font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
         }
 
         button:active {
             filter: brightness(0.9);
+            transform: translateY(1px);
         }
 
         .search-box {
             position: sticky;
             top: 0;
-            background: rgba(244, 246, 247, 0.9); /* --bg com transparência para sticky */
+            background: rgba(244, 246, 247, 0.95);
             padding: 10px 0;
             z-index: 10;
         }
@@ -136,6 +142,7 @@
             margin-bottom: 10px;
             border-left: 4px solid var(--primary);
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            word-wrap: break-word; /* Evita que palavras longas quebrem o layout horizontal */
         }
 
         .word-title {
@@ -143,13 +150,13 @@
             font-weight: bold;
             color: var(--accent);
             margin: 0 0 5px 0;
-            font-family: 'Cinzel', serif; /* Aplica a mesma fonte charmosa nos termos pesquisados */
+            font-family: 'Cinzel', serif;
         }
 
         .word-meaning {
             margin: 0;
             white-space: pre-wrap;
-            line-height: 1.4;
+            line-height: 1.5;
         }
 
         .no-results {
@@ -157,8 +164,51 @@
             color: #7f8c8d;
             margin-top: 20px;
             background: rgba(255, 255, 255, 0.8);
-            padding: 10px;
+            padding: 15px;
             border-radius: 4px;
+        }
+
+        /* ===== ADAPTAÇÕES PARA CELULAR (MEDIA QUERIES) ===== */
+        @media (max-width: 600px) {
+            header {
+                padding: 20px 10px;
+            }
+
+            h1 {
+                font-size: 2rem; /* Reduz o tamanho da fonte do título principal */
+                letter-spacing: 2px;
+            }
+
+            .container {
+                margin: 10px auto;
+                padding: 0 10px;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            input, textarea {
+                font-size: 16px; /* 16px evita o zoom automático no iOS Safari */
+                padding: 10px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 1rem;
+            }
+
+            .word-title {
+                font-size: 1.15rem;
+            }
+            
+            .search-box {
+                padding: 10px; /* Garante que a barra de pesquisa não cole nas bordas */
+                margin-left: -10px;
+                margin-right: -10px;
+                width: calc(100% + 20px);
+                box-sizing: border-box;
+            }
         }
     </style>
 </head>
@@ -193,25 +243,20 @@
 </div>
 
 <script>
-    // Inicialização do Banco de Dados Local (localStorage)
     let dictionary = JSON.parse(localStorage.getItem('latin_dict')) || [];
 
     const vocabForm = document.getElementById('vocab-form');
     const searchInput = document.getElementById('search-input');
     const wordsList = document.getElementById('words-list');
 
-    // Função para salvar no localStorage
     function saveToStorage() {
         localStorage.setItem('latin_dict', JSON.stringify(dictionary));
     }
 
-    // Função para renderizar as palavras na tela
     function renderWords(filterText = '') {
         wordsList.innerHTML = '';
         
-        // Ordena o dicionário em ordem alfabética por padrão
         const sortedDict = [...dictionary].sort((a, b) => a.word.localeCompare(b.word));
-
         const query = filterText.toLowerCase().trim();
         
         const filtered = sortedDict.filter(item => 
@@ -235,7 +280,6 @@
         });
     }
 
-    // Evento de Envio do Formulário
     vocabForm.addEventListener('submit', (e) => {
         e.preventDefault();
         
@@ -252,17 +296,19 @@
         saveToStorage();
         renderWords(searchInput.value);
 
-        // Limpa o formulário e foca no primeiro campo
         vocabForm.reset();
-        wordInput.focus();
+        
+        // Em dispositivos móveis, não focar automaticamente evita que o teclado 
+        // cubra a tela subitamente após salvar.
+        if(window.innerWidth > 600) {
+            wordInput.focus();
+        }
     });
 
-    // Evento de Busca em tempo real
     searchInput.addEventListener('input', (e) => {
         renderWords(e.target.value);
     });
 
-    // Renderização inicial ao carregar a página
     renderWords();
 </script>
 
