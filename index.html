@@ -17,6 +17,9 @@
         :root {
             --primary: #2c3e50;
             --accent: #d35400;
+            --edit: #2980b9;
+            --delete: #c0392b;
+            --success: #27ae60;
             --bg: #f4f6f7;
             --text: #2c3e50;
         }
@@ -30,7 +33,7 @@
             background-position: center;
             background-attachment: fixed;
             color: var(--text);
-            -webkit-tap-highlight-color: transparent; /* Remove o flash azul ao tocar em botões no mobile */
+            -webkit-tap-highlight-color: transparent;
         }
 
         body::before {
@@ -95,9 +98,9 @@
 
         input, textarea {
             width: 100%;
-            padding: 12px; /* Aumentado ligeiramente para melhor área de toque */
+            padding: 12px;
             border: 1px solid #ccc;
-            border-radius: 6px; /* Bordas um pouco mais suaves */
+            border-radius: 6px;
             box-sizing: border-box;
             font-size: 1rem;
             background-color: rgba(255, 255, 255, 0.8);
@@ -113,19 +116,50 @@
             background-color: var(--accent);
             color: white;
             border: none;
-            padding: 14px 20px; /* Área de toque ampliada para mobile */
+            padding: 14px 20px;
             border-radius: 6px;
             cursor: pointer;
             font-size: 1.1rem;
             width: 100%;
             font-weight: bold;
             box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background-color 0.3s;
         }
 
         button:active {
             filter: brightness(0.9);
             transform: translateY(1px);
         }
+
+        /* ===== MENU DE BACKUP ===== */
+        .menu-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        .btn-menu {
+            background-color: var(--primary);
+        }
+        .menu-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-radius: 6px;
+            margin-top: 5px;
+            z-index: 20;
+            padding: 10px;
+            box-sizing: border-box;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .menu-dropdown.show {
+            display: flex;
+        }
+        .btn-export { background-color: var(--success); font-size: 0.9rem; padding: 10px; }
+        .btn-import { background-color: var(--primary); font-size: 0.9rem; padding: 10px; }
 
         .search-box {
             position: sticky;
@@ -135,15 +169,62 @@
             z-index: 10;
         }
 
+        /* ===== ITENS DA LISTA COM EFEITO SLIDE/OCULTO ===== */
         .word-item {
+            position: relative;
+            overflow: hidden;
             background: rgba(255, 255, 255, 0.95);
-            padding: 15px;
             border-radius: 6px;
             margin-bottom: 10px;
             border-left: 4px solid var(--primary);
             box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-            word-wrap: break-word; /* Evita que palavras longas quebrem o layout horizontal */
+            user-select: none;
+            cursor: pointer;
         }
+
+        .word-body {
+            padding: 15px;
+            word-wrap: break-word;
+            transition: transform 0.3s ease;
+        }
+
+        /* Desloca o texto para a esquerda quando ativo */
+        .word-item.show-actions .word-body {
+            transform: translateX(-120px);
+        }
+
+        .action-btns {
+            position: absolute;
+            top: 0;
+            right: -120px;
+            width: 120px;
+            height: 100%;
+            display: flex;
+            transition: right 0.3s ease;
+        }
+
+        /* Revela os botões trazendo-os para a tela */
+        .word-item.show-actions .action-btns {
+            right: 0;
+        }
+
+        .btn-edit, .btn-delete {
+            width: auto;
+            height: 100%;
+            flex: 1;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 0;
+            padding: 0;
+            box-shadow: none;
+        }
+        .btn-edit { background-color: var(--edit); }
+        .btn-delete { background-color: var(--delete); }
 
         .word-title {
             font-size: 1.3rem;
@@ -168,42 +249,16 @@
             border-radius: 4px;
         }
 
-        /* ===== ADAPTAÇÕES PARA CELULAR (MEDIA QUERIES) ===== */
         @media (max-width: 600px) {
-            header {
-                padding: 20px 10px;
-            }
-
-            h1 {
-                font-size: 2rem; /* Reduz o tamanho da fonte do título principal */
-                letter-spacing: 2px;
-            }
-
-            .container {
-                margin: 10px auto;
-                padding: 0 10px;
-            }
-
-            .card {
-                padding: 15px;
-            }
-
-            input, textarea {
-                font-size: 16px; /* 16px evita o zoom automático no iOS Safari */
-                padding: 10px;
-            }
-
-            button {
-                padding: 12px;
-                font-size: 1rem;
-            }
-
-            .word-title {
-                font-size: 1.15rem;
-            }
-            
+            header { padding: 20px 10px; }
+            h1 { font-size: 2rem; letter-spacing: 2px; }
+            .container { margin: 10px auto; padding: 0 10px; }
+            .card { padding: 15px; }
+            input, textarea { font-size: 16px; padding: 10px; }
+            button { padding: 12px; font-size: 1rem; }
+            .word-title { font-size: 1.15rem; }
             .search-box {
-                padding: 10px; /* Garante que a barra de pesquisa não cole nas bordas */
+                padding: 10px;
                 margin-left: -10px;
                 margin-right: -10px;
                 width: calc(100% + 20px);
@@ -220,8 +275,17 @@
 
 <div class="container">
     
+    <div class="menu-container">
+        <button class="btn-menu" onclick="toggleMenu()">⚙️ Opções de Backup</button>
+        <div class="menu-dropdown" id="menu-dropdown">
+            <button class="btn-export" onclick="exportData()">💾 Exportar Backup (Salvar)</button>
+            <button class="btn-import" onclick="document.getElementById('import-file').click()">📂 Importar Backup</button>
+        </div>
+        <input type="file" id="import-file" style="display: none;" accept=".json" onchange="importData(event)">
+    </div>
+
     <div class="card">
-        <h3>Cadastrar Nova Palavra</h3>
+        <h3 id="form-title">Cadastrar Nova Palavra</h3>
         <form id="vocab-form">
             <div class="form-group">
                 <label for="latim-word">Palavra em Latim:</label>
@@ -231,7 +295,7 @@
                 <label for="meaning">Significado / Notas Gramaticais:</label>
                 <textarea id="meaning" rows="3" required placeholder="Ex: Substantivo neutro. Significa palavra, verbo."></textarea>
             </div>
-            <button type="submit">Salvar Palavra</button>
+            <button type="submit" id="submit-btn">Salvar Palavra</button>
         </form>
     </div>
 
@@ -244,10 +308,27 @@
 
 <script>
     let dictionary = JSON.parse(localStorage.getItem('latin_dict')) || [];
+    let editId = null;
 
     const vocabForm = document.getElementById('vocab-form');
     const searchInput = document.getElementById('search-input');
     const wordsList = document.getElementById('words-list');
+    const formTitle = document.getElementById('form-title');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function toggleMenu() {
+        document.getElementById('menu-dropdown').classList.toggle('show');
+    }
+
+    // Fecha o menu se clicar fora dele
+    window.addEventListener('click', function(e) {
+        if (!e.target.matches('.btn-menu')) {
+            const dropdown = document.getElementById('menu-dropdown');
+            if (dropdown.classList.contains('show')) {
+                dropdown.classList.remove('show');
+            }
+        }
+    });
 
     function saveToStorage() {
         localStorage.setItem('latin_dict', JSON.stringify(dictionary));
@@ -272,12 +353,77 @@
         filtered.forEach(item => {
             const div = document.createElement('div');
             div.className = 'word-item';
+            
             div.innerHTML = `
-                <p class="word-title">${item.word}</p>
-                <p class="word-meaning">${item.meaning}</p>
+                <div class="word-body">
+                    <p class="word-title">${item.word}</p>
+                    <p class="word-meaning">${item.meaning}</p>
+                </div>
+                <div class="action-btns">
+                    <button class="btn-edit" onclick="event.stopPropagation(); editWord(${item.id})">✏️</button>
+                    <button class="btn-delete" onclick="event.stopPropagation(); deleteWord(${item.id})">🗑️</button>
+                </div>
             `;
+
+            // Alternar visibilidade ao clicar no item
+            div.addEventListener('click', function() {
+                this.classList.toggle('show-actions');
+            });
+
+            // Suporte para o gesto de arrastar para o lado (Swipe)
+            let touchstartX = 0;
+            let touchendX = 0;
+
+            div.addEventListener('touchstart', function(e) {
+                touchstartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            div.addEventListener('touchend', function(e) {
+                touchendX = e.changedTouches[0].screenX;
+                // Arrastou para a esquerda -> Revela os ícones
+                if (touchstartX - touchendX > 40) {
+                    this.classList.add('show-actions');
+                }
+                // Arrastou para a direita -> Oculta os ícones
+                if (touchendX - touchstartX > 40) {
+                    this.classList.remove('show-actions');
+                }
+            }, { passive: true });
+
             wordsList.appendChild(div);
         });
+    }
+
+    function deleteWord(id) {
+        if(confirm("Tem certeza que deseja excluir esta palavra?")) {
+            dictionary = dictionary.filter(item => item.id !== id);
+            saveToStorage();
+            renderWords(searchInput.value);
+            if(editId === id) resetForm();
+        }
+    }
+
+    function editWord(id) {
+        const wordToEdit = dictionary.find(item => item.id === id);
+        if(wordToEdit) {
+            document.getElementById('latim-word').value = wordToEdit.word;
+            document.getElementById('meaning').value = wordToEdit.meaning;
+            
+            editId = id;
+            formTitle.textContent = "Editar Palavra";
+            submitBtn.textContent = "Atualizar Palavra";
+            submitBtn.style.backgroundColor = "var(--edit)";
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    }
+
+    function resetForm() {
+        vocabForm.reset();
+        editId = null;
+        formTitle.textContent = "Cadastrar Nova Palavra";
+        submitBtn.textContent = "Salvar Palavra";
+        submitBtn.style.backgroundColor = "var(--accent)";
     }
 
     vocabForm.addEventListener('submit', (e) => {
@@ -286,20 +432,25 @@
         const wordInput = document.getElementById('latim-word');
         const meaningInput = document.getElementById('meaning');
 
-        const newEntry = {
-            id: Date.now(),
-            word: wordInput.value.trim(),
-            meaning: meaningInput.value.trim()
-        };
+        if (editId) {
+            const index = dictionary.findIndex(item => item.id === editId);
+            if (index !== -1) {
+                dictionary[index].word = wordInput.value.trim();
+                dictionary[index].meaning = meaningInput.value.trim();
+            }
+        } else {
+            const newEntry = {
+                id: Date.now(),
+                word: wordInput.value.trim(),
+                meaning: meaningInput.value.trim()
+            };
+            dictionary.push(newEntry);
+        }
 
-        dictionary.push(newEntry);
         saveToStorage();
         renderWords(searchInput.value);
-
-        vocabForm.reset();
+        resetForm();
         
-        // Em dispositivos móveis, não focar automaticamente evita que o teclado 
-        // cubra a tela subitamente após salvar.
         if(window.innerWidth > 600) {
             wordInput.focus();
         }
@@ -308,6 +459,44 @@
     searchInput.addEventListener('input', (e) => {
         renderWords(e.target.value);
     });
+
+    function exportData() {
+        if(dictionary.length === 0) {
+            alert("O dicionário está vazio. Não há nada para exportar.");
+            return;
+        }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(dictionary));
+        const downloadAnchorNode = document.createElement('a');
+        downloadAnchorNode.setAttribute("href", dataStr);
+        downloadAnchorNode.setAttribute("download", "dicionario_latim_backup.json");
+        document.body.appendChild(downloadAnchorNode);
+        downloadAnchorNode.click();
+        downloadAnchorNode.remove();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const importedDict = JSON.parse(e.target.result);
+                if (Array.isArray(importedDict)) {
+                    dictionary = importedDict;
+                    saveToStorage();
+                    renderWords();
+                    alert("Backup carregado com sucesso!");
+                } else {
+                    alert("Formato de arquivo inválido.");
+                }
+            } catch (error) {
+                alert("Erro ao ler o arquivo. Certifique-se de que é um JSON válido.");
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
 
     renderWords();
 </script>
