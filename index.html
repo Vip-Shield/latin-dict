@@ -236,10 +236,28 @@
             font-family: 'Cinzel', serif;
         }
 
+        /* ===== ESTILOS PARA OCULTAR TEXTO (CLAMP) ===== */
         .word-meaning {
             margin: 0;
             white-space: pre-wrap;
             line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .word-meaning.expanded {
+            -webkit-line-clamp: unset;
+        }
+
+        .toggle-btn {
+            color: var(--primary);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 5px;
+            display: inline-block;
         }
 
         .no-results {
@@ -302,7 +320,10 @@
     </div>
 
     <div class="search-box">
-        <input type="text" id="search-input" placeholder="🔍 Buscar termo em latim ou português...">
+        <div style="position: relative; display: flex; align-items: center;">
+            <input type="text" id="search-input" placeholder="🔍 Buscar termo em latim ou português...">
+            <span id="clear-search" style="display: none; position: absolute; right: 15px; cursor: pointer; color: #7f8c8d; font-size: 1.2rem; user-select: none;" title="Limpar busca">✖</span>
+        </div>
     </div>
 
     <div id="words-list"></div>
@@ -314,6 +335,7 @@
 
     const vocabForm = document.getElementById('vocab-form');
     const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
     const wordsList = document.getElementById('words-list');
     const formTitle = document.getElementById('form-title');
     const submitBtn = document.getElementById('submit-btn');
@@ -359,7 +381,8 @@
             div.innerHTML = `
                 <div class="word-body">
                     <p class="word-title">${item.word}</p>
-                    <p class="word-meaning">${item.meaning}</p>
+                    <p class="word-meaning" id="meaning-${item.id}">${item.meaning}</p>
+                    <span class="toggle-btn" id="toggle-${item.id}" onclick="event.stopPropagation(); toggleMeaning(${item.id})"></span>
                 </div>
                 <div class="action-btns">
                     <button class="btn-edit" onclick="event.stopPropagation(); editWord(${item.id})">✏️</button>
@@ -367,9 +390,11 @@
                 </div>
             `;
 
-            // Alternar visibilidade ao clicar no item
-            div.addEventListener('click', function() {
-                this.classList.toggle('show-actions');
+            // Alternar visibilidade ao clicar no item (ignora clique nos elementos de texto/botão de expandir)
+            div.addEventListener('click', function(e) {
+                if(e.target.id !== `toggle-${item.id}` && e.target.id !== `meaning-${item.id}`) {
+                    this.classList.toggle('show-actions');
+                }
             });
 
             // Suporte para o gesto de arrastar para o lado (Swipe)
@@ -393,8 +418,34 @@
             }, { passive: true });
 
             wordsList.appendChild(div);
+
+            // Checa se o texto passou de duas linhas para exibir o "Ver mais"
+            requestAnimationFrame(() => {
+                const meaningEl = document.getElementById(`meaning-${item.id}`);
+                const toggleEl = document.getElementById(`toggle-${item.id}`);
+                if (meaningEl && toggleEl) {
+                    if (meaningEl.scrollHeight > meaningEl.clientHeight + 2) {
+                        toggleEl.textContent = 'Ver mais';
+                    } else {
+                        toggleEl.style.display = 'none';
+                    }
+                }
+            });
         });
     }
+
+    // Função global para alternar o texto entre colapsado e expandido
+    window.toggleMeaning = function(id) {
+        const meaningEl = document.getElementById(`meaning-${id}`);
+        const toggleEl = document.getElementById(`toggle-${id}`);
+        if (meaningEl.classList.contains('expanded')) {
+            meaningEl.classList.remove('expanded');
+            toggleEl.textContent = 'Ver mais';
+        } else {
+            meaningEl.classList.add('expanded');
+            toggleEl.textContent = 'Ver menos';
+        }
+    };
 
     function deleteWord(id) {
         if(confirm("Tem certeza que deseja excluir esta palavra?")) {
@@ -458,8 +509,17 @@
         }
     });
 
+    // Lógica para exibir/ocultar e funcionalidade do botão de limpar busca
     searchInput.addEventListener('input', (e) => {
+        clearSearchBtn.style.display = e.target.value ? 'block' : 'none';
         renderWords(e.target.value);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+        searchInput.value = '';
+        clearSearchBtn.style.display = 'none';
+        renderWords('');
+        searchInput.focus();
     });
 
     function exportData() {
@@ -513,7 +573,5 @@
         });
     }
 </script>
-</body>
-</html>
 </body>
 </html>
